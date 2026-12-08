@@ -1,0 +1,47 @@
+import './globals.css';
+import Nav from '@/components/Nav';
+import Footer from '@/components/Footer';
+import Reveal from '@/components/Reveal';
+import { QuoteSection } from '@/components/Offer';
+import { SITE } from '@/lib/site';
+
+export const metadata = {
+  metadataBase: new URL(SITE.url),
+  title: { default: 'dotwrap Journal — print tips from the press floor', template: '%s · dotwrap Journal' },
+  description: SITE.description,
+  openGraph: { siteName: 'dotwrap', type: 'website' },
+  twitter: { card: 'summary_large_image' },
+  alternates: { types: { 'application/rss+xml': '/blog/rss.xml' } },
+};
+
+export const viewport = { themeColor: '#121414', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://api.fontshare.com" />
+        <link
+          rel="stylesheet"
+          href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@300,400,500,700,900&f[]=clash-display@600&display=swap"
+        />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Chango&family=Geist:wght@100..900&family=Instrument+Sans:wght@400..700&display=swap"
+        />
+      </head>
+      <body>
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+        <Nav />
+        <main id="main">{children}</main>
+        <QuoteSection />
+        <Footer />
+        <Reveal />
+      </body>
+    </html>
+  );
+}
