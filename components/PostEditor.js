@@ -10,7 +10,7 @@ const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const BGS = ['papaye', 'citron', 'vert', 'lavande', 'rose', 'noir'];
 const SHAPES = ['star', 'circle', 'arch', 'squircle', 'tri', 'plus'];
 const FIELDS =
-  'id, slug, title, excerpt, content, category, author_name, author_role, cover_image, cover_bg, cover_shape, cta_variant, published, published_at, seo_title, seo_description';
+  'id, created_by, slug, title, excerpt, content, category, author_name, author_role, cover_image, cover_bg, cover_shape, cta_variant, published, published_at, seo_title, seo_description';
 
 const EMPTY = {
   id: null,
@@ -29,6 +29,13 @@ const EMPTY = {
   seo_title: '',
   seo_description: '',
 };
+
+// What the public blog does with a post: live, waiting for its date, or hidden.
+function status(p) {
+  if (!p.published) return { kind: 'draft', label: 'Draft (not on the blog)' };
+  if (new Date(p.published_at) > new Date()) return { kind: 'sched', label: `Scheduled · ${formatDate(p.published_at)}` };
+  return { kind: 'live', label: `Live · ${formatDate(p.published_at)}` };
+}
 
 export default function PostEditor() {
   // A logged-in browser client, separate from the read-only server client in lib/supabase.js.
@@ -107,13 +114,17 @@ function Editor({ db, session }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   const [allowed, setAllowed] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const mine = (p) => p.created_by === session.user.id;
 
   async function load() {
-    const [{ data: ok }, { data, error }] = await Promise.all([
+    const [{ data: ok, error: e1 }, { data, error }] = await Promise.all([
       db.rpc('is_editor'),
-      db.from('posts').select(FIELDS).eq('created_by', session.user.id).order('created_at', { ascending: false }),
+      db.from('posts').select(FIELDS).order('created_at', { ascending: false }),
     ]);
     setAllowed(ok === true);
+    const err = e1 || error;
+    setLoadError(err ? `Couldn't load posts: ${err.message}` : '');
     if (!error) setPosts(data);
   }
 
@@ -161,9 +172,8 @@ function Editor({ db, session }) {
       seo_title: fields.seo_title.trim() || null,
       seo_description: fields.seo_description.trim() || null,
     };
-    // Publishing a draft for the first time puts it at the top of the blog.
-    const wasPublished = posts.find((p) => p.id === id)?.published;
-    if (row.published && !wasPublished) row.published_at = new Date().toISOString();
+    // published_at is stamped by the database when a post is first published (supabase/editors.sql).
+    delete row.published_at;
 
     const q = id
       ? db.from('posts').update(row).eq('id', id).select(FIELDS).single()
@@ -176,16 +186,21 @@ function Editor({ db, session }) {
         error.code === '23505'
           ? 'That URL is already used by another post. Change the URL field.'
           : error.code === '42501'
-            ? "This account isn't allowed to write posts."
+            ? `Database refused the save (${error.message}). Check that supabase/editors.sql was run and this account is in the editors table.`
             : error.message;
       setMsg({ err: true, text });
       return;
     }
     setPost({ ...post, ...data });
     setSlugTouched(true);
+    // Refresh the cached blog pages now instead of waiting up to a minute.
+    await fetch('/api/revalidate', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    }).catch(() => {});
     setMsg({
       text: data.published
-        ? 'Saved and published. It shows on the blog within a minute.'
+        ? 'Saved and published. It is live on the blog now.'
         : 'Saved as a draft. Tick "Published" when it is ready.',
       slug: data.published ? data.slug : null,
     });
@@ -203,7 +218,9 @@ function Editor({ db, session }) {
         </button>
       </div>
 
-      {!allowed && (
+      {loadError && <p className="adm__msg adm__msg--err">{loadError}</p>}
+
+      {!allowed && !loadError && (
         <p className="adm__msg adm__msg--err">
           This account isn't an editor yet, so it can't save posts. Ask the site owner to run{' '}
           <code>npm run create-editor</code> for it.
@@ -339,21 +356,35 @@ function Editor({ db, session }) {
         </form>
 
         <aside className="adm__card adm__list">
-          <h2 className="adm__h2">Your posts</h2>
+          <h2 className="adm__h2">All posts</h2>
           {posts.length === 0 ? (
             <p className="adm__muted">Nothing yet.</p>
           ) : (
             <ul>
-              {posts.map((p) => (
-                <li key={p.id}>
-                  <button className={post.id === p.id ? 'is-on' : ''} onClick={() => edit(p)}>
-                    <b>{p.title}</b>
-                    <small>
-                      {p.published ? `Published · ${formatDate(p.published_at)}` : 'Draft'}
-                    </small>
-                  </button>
-                </li>
-              ))}
+              {posts.map((p) => {
+                const s = status(p);
+                return (
+                  <li key={p.id}>
+                    <button
+                      className={post.id === p.id ? 'is-on' : ''}
+                      onClick={() => mine(p) && edit(p)}
+                      disabled={!mine(p)}
+                      title={mine(p) ? 'Edit' : 'Written by someone else: view only'}
+                    >
+                      <b>{p.title}</b>
+                      <small>
+                        <span className={`adm__st adm__st--${s.kind}`}>{s.label}</span>
+                        {!mine(p) && ' · not yours'}
+                      </small>
+                    </button>
+                    {s.kind === 'live' && (
+                      <a className="adm__view" href={`/blog/${p.slug}`} target="_blank" rel="noreferrer">
+                        View ↗
+                      </a>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </aside>
