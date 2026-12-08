@@ -7,7 +7,7 @@ import LeadForm from '@/components/LeadForm';
 import { Arrow, Star } from '@/components/Icons';
 import { hex, media } from '@/components/CategoryCard';
 import { getHomeContent } from '@/lib/home-data';
-import { categoriesWithSlugs, CATEGORY_ARTS } from '@/lib/home-content';
+import { categoriesWithSlugs, CATEGORY_ARTS, HOME_DEFAULTS, SHAPES } from '@/lib/home-content';
 import { CATEGORY_ART } from '@/lib/home-assets';
 
 export const revalidate = 60;
@@ -17,9 +17,50 @@ export async function generateStaticParams() {
 }
 
 async function load(slug) {
-  const { categories } = await getHomeContent();
-  const items = categoriesWithSlugs(categories.items);
-  return { items, item: items.find((it) => it.slug === slug) };
+  const content = await getHomeContent();
+  const items = categoriesWithSlugs(content.categories.items);
+  return { content, items, item: items.find((it) => it.slug === slug) };
+}
+
+const DEFAULT_CATS = categoriesWithSlugs(HOME_DEFAULTS.categories.items);
+const STEPS = [
+  ['Send your brief', 'Tell us the size, quantity and finish, or just send your file. No account needed.'],
+  ['Approve a free proof', 'A real person checks your file and sends a proof. Nothing is printed until you say yes.'],
+  ['We print and ship', 'Printed on our own presses and shipped worldwide, on time or we reprint.'],
+];
+const shapeClass = (v, i) => `sh-${SHAPES.includes(v) ? v : SHAPES[i % SHAPES.length]}`;
+
+/**
+ * Work related to a category, taken from what's already in the admin: the projects under matching services,
+ * the "Selected works" and the "Work" case studies. Matches on the words of the category name
+ * ("Business Cards" → business, card).
+ */
+function relatedWork(content, name) {
+  const words = String(name)
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 4)
+    .map((w) => w.replace(/s$/, ''));
+  const hit = (...t) => words.length > 0 && words.some((w) => t.join(' ').toLowerCase().includes(w));
+  // Projects whose own name matches come first, then the rest of a matching service's projects.
+  const strong = [];
+  const weak = [];
+  for (const s of content.services.items || []) {
+    const whole = hit(s.title, ...(s.deliverables || []));
+    for (const p of s.projects || []) {
+      const row = { title: p.name, client: s.title, image: p.image, bg: p.bg, fg: p.fg, shape: p.shape };
+      if (hit(p.name)) strong.push(row);
+      else if (whole) weak.push(row);
+    }
+  }
+  for (const p of content.selected.items || [])
+    if (hit(p.name, p.category)) strong.push({ title: p.name, client: p.category, image: p.image, bg: p.bg, fg: p.fg, shape: p.shape });
+  for (const k of content.work.cards || [])
+    if (k.type !== 'stat' && hit(k.title)) strong.push({ title: k.title, client: k.client, image: k.image, bg: k.bg, fg: k.fg, shape: k.shape });
+  const seen = new Set();
+  return [...strong, ...weak]
+    .filter((p) => p.title && !seen.has(p.title.toLowerCase()) && seen.add(p.title.toLowerCase()))
+    .slice(0, 6);
 }
 
 const fallbackIntro = (name) => `${name}, printed by dotwrap. Tell us what you need and get a price within 24 hours.`;
@@ -29,9 +70,10 @@ export async function generateMetadata({ params }) {
   const { item } = await load(slug);
   if (!item) return { title: { absolute: 'Category not found · dotwrap' } };
   const img = media(item.image);
+  const def = DEFAULT_CATS.find((d) => d.slug === item.slug);
   return {
     title: { absolute: `${item.name} · dotwrap` },
-    description: item.intro || fallbackIntro(item.name),
+    description: String(item.intro || '').trim() || def?.intro || fallbackIntro(item.name),
     alternates: { canonical: `/categories/${item.slug}` },
     openGraph: img && /^https?:/.test(img) ? { images: [img] } : undefined,
   };
@@ -39,17 +81,28 @@ export async function generateMetadata({ params }) {
 
 export default async function CategoryPage({ params }) {
   const { slug } = await params;
-  const { items, item } = await load(slug);
+  const { content, items, item } = await load(slug);
   if (!item) notFound();
+
+  // Anything not filled in for this category in /admin falls back to the original text for a category of the
+  // same name, then to general text, so the page is never empty.
+  const def = DEFAULT_CATS.find((d) => d.slug === item.slug || d.name.toLowerCase() === String(item.name).toLowerCase());
+  const intro = String(item.intro || '').trim() || def?.intro || fallbackIntro(item.name);
+  const description =
+    String(item.description || '').trim() ||
+    def?.description ||
+    `We print ${item.name.toLowerCase()} for brands of every size, from a first short run to repeat orders in the thousands. Send us your design, or let our designers build one from your logo and brand colours.\n\nEvery order gets a free proof before anything goes to press, sharp and consistent colour, and fast worldwide shipping.`;
 
   const img = media(item.image);
   const art = !img && CATEGORY_ARTS.includes(item.art) ? CATEGORY_ART[item.art] : '';
-  const paragraphs = String(item.description || '')
+  const paragraphs = description
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter(Boolean);
-  const highlights = (Array.isArray(item.highlights) ? item.highlights : []).map((h) => String(h).trim()).filter(Boolean);
-  const projects = (Array.isArray(item.projects) ? item.projects : []).filter((p) => String(p?.title || p?.client || '').trim() || media(p?.image));
+  const own = (Array.isArray(item.highlights) ? item.highlights : []).map((h) => String(h).trim()).filter(Boolean);
+  const highlights = own.length ? own : def?.highlights || (content.quote.points || []).filter((p) => String(p).trim());
+  const ownProjects = (Array.isArray(item.projects) ? item.projects : []).filter((p) => String(p?.title || p?.client || '').trim() || media(p?.image));
+  const projects = ownProjects.length ? ownProjects : relatedWork(content, item.name);
   const others = items.filter((it) => it.slug !== item.slug);
 
   return (
@@ -66,7 +119,7 @@ export default async function CategoryPage({ params }) {
               <SplitTitle text={item.name} />
               <Star />
             </h1>
-            <p className="bhero__lead">{item.intro || fallbackIntro(item.name)}</p>
+            <p className="bhero__lead">{intro}</p>
             <div className="cdet__ctas">
               <a className="btn-contact" href="#quote" data-cta="category-hero">
                 Get a quote
@@ -111,6 +164,19 @@ export default async function CategoryPage({ params }) {
               </div>
             )}
 
+            <div className="cdet__how" data-reveal>
+              <h2 className="cdet__h2">How it works</h2>
+              <ol className="cdet__steps">
+                {STEPS.map(([t, x], i) => (
+                  <li key={i}>
+                    <span className="cdet__stepn">{String(i + 1).padStart(2, '0')}</span>
+                    <h3>{t}</h3>
+                    <p>{x}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
             {projects.length > 0 && (
               <div className="cdet__projects">
                 <h2 className="cdet__h2" data-reveal>
@@ -126,7 +192,7 @@ export default async function CategoryPage({ params }) {
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={pimg} alt={p.title || item.name} loading="lazy" decoding="async" />
                           ) : (
-                            <i className={['sh-star', 'sh-circle', 'sh-arch', 'sh-squircle'][i % 4]} aria-hidden="true" />
+                            <i className={shapeClass(p.shape, i)} style={{ background: hex(p.fg, 'rgba(18,20,20,.85)') }} aria-hidden="true" />
                           )}
                         </div>
                         {p.client && <p className="tag">{p.client}</p>}
