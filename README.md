@@ -10,6 +10,7 @@ Next.js (React) site: the dotwrap homepage plus a conversion-focused blog, with 
 | `/blog` | Listing: hero with newsletter signup, category chips, featured post, cards, sample-pack CTA band |
 | `/blog/category/[cat]` | Same listing filtered by category (SEO-friendly URLs) |
 | `/blog/[slug]` | Article: reading-progress bar, table of contents, sticky sidebar CTA, mid-article offer, end-of-article offer, slide-in offer at 55%, sticky mobile CTA, share buttons, related posts |
+| `/admin` | Login for blog editors: write, save as draft, publish and edit their own posts (see "Blog editor login" below) |
 | `/api/lead` | Saves every form submission to the `leads` table |
 | `/sitemap.xml`, `/robots.txt`, `/blog/rss.xml` | SEO |
 
@@ -38,6 +39,17 @@ Without a `.env.local` the blog runs on the 6 starter posts in `lib/seed-posts.m
 3. **Project Settings → API**: copy the URL, `anon` key and `service_role` key into `.env.local` (see `.env.example`).
 4. `npm run seed` to upload the starter posts.
 5. Write posts in **Table Editor → posts**. `content` is Markdown; use `## Heading` for sections (they become the table of contents). Set `published = true` to go live. New posts appear on the site within 60 seconds, no redeploy.
+
+## Blog editor login (add posts only)
+
+Give someone a login that can write blog posts and nothing else (no deleting, no other people's posts, no leads):
+
+1. **SQL Editor → New query**, paste `supabase/editors.sql`, Run (once).
+2. `npm run create-editor -- writer@example.com 'a-strong-password'`
+3. They log in at **`/admin`**, write the post (Markdown), tick **Published** and save. It's live within 60 seconds.
+
+Recommended: Supabase → **Authentication → Sign In / Providers** → turn off **Allow new users to sign up**, so only accounts you create can log in. (Even if someone signs up, they can't write posts unless they're in the `editors` table.)
+To take the rights away: `delete from editors where user_id = (select id from auth.users where email = 'writer@example.com');`
 
 Cover images: leave `cover_image` empty to get a coloured shape tile (`cover_bg` + `cover_shape`), or paste an image URL (e.g. from Supabase Storage, public bucket).
 
