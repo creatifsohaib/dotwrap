@@ -1043,7 +1043,7 @@ ul{list-style:none}
     <div class="w26__end"><div class="w26__in" id="w26End">
       <h3 class="w26__p">{{sel_outro}}</h3>
       {{sel_pills}}
-      <a class="w26__btn" href="#quote"><b>{{sel_button}}</b><i aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M2 14L14 2M5 2h9v9" stroke="currentColor" stroke-width="1.8"/></svg></i></a>
+      <a class="w26__btn" href="{{sel_button_href}}"><b>{{sel_button}}</b><i aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M2 14L14 2M5 2h9v9" stroke="currentColor" stroke-width="1.8"/></svg></i></a>
     </div></div>
   </div>
 </section>
@@ -1718,7 +1718,7 @@ html{scroll-padding-top:90px}
   if (!list) return;
   const P = {{sel_items_json}};
   const BR = 'M25 729C25 729 136 1065 290 969C506 832 -165 175 89 44C315 -71 462 559 615 515C768 470 615 25 615 25';
-  list.innerHTML = P.map((p, i) => `<li class="w26__item"><div class="w26__mask"><a class="w26__card" href="#quote" style="--ry:${i % 2 ? 16 : -16}deg;--rz:${i % 2 ? 4 : -4}deg">
+  list.innerHTML = P.map((p, i) => `<li class="w26__item"><div class="w26__mask"><a class="w26__card" href="${p[9] || '#quote'}" style="--ry:${i % 2 ? 16 : -16}deg;--rz:${i % 2 ? 4 : -4}deg">
     <div class="w26__img"><div class="w26__base" style="background:${p[2]}">${p[8] ? `<img src="${p[8]}" alt="" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : `<i class="${p[4]}" style="background:${p[3]}"></i>`}</div>
     <svg class="w26__brush" viewBox="0 0 709 1012" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><mask id="w26m${i}" maskUnits="userSpaceOnUse" x="-200" y="-200" width="1109" height="1412"><path class="bp" pathLength="1" d="${BR}"/></mask></defs>
     <g mask="url(#w26m${i})"><rect width="709" height="1012" fill="${p[5]}"/></g></svg>

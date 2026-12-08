@@ -2,7 +2,8 @@
 
 import { usePathname } from 'next/navigation';
 
-/** Renders children everywhere except under the given path prefix. */
+/** Renders children everywhere except under the given path prefix(es). */
 export default function HideOn({ prefix, children }) {
-  return usePathname().startsWith(prefix) ? null : children;
+  const path = usePathname();
+  return [].concat(prefix).some((p) => path.startsWith(p)) ? null : children;
 }

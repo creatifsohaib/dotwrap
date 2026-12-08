@@ -39,8 +39,8 @@ export default function RootLayout({ children }) {
         </a>
         <Nav />
         <main id="main">{children}</main>
-        {/* Category pages show their own quote form, pre-filled for that category. */}
-        <HideOn prefix="/categories/">
+        {/* Category and case-study pages show their own quote form, pre-filled for that page. */}
+        <HideOn prefix={['/categories/', '/work/']}>
           <QuoteSection />
         </HideOn>
         <Footer />
