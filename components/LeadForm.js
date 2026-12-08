@@ -17,6 +17,7 @@ export default function LeadForm({
   placeholder = 'Your email',
   done = "You're in. Check your inbox.",
   className = '',
+  defaultMessage = '',
 }) {
   const [state, setState] = useState('idle');
   const [error, setError] = useState('');
@@ -66,7 +67,12 @@ export default function LeadForm({
       {withMessage && (
         <label className="lead__f">
           <span className="sr-only">What do you need printed?</span>
-          <textarea name="message" rows={3} placeholder="What do you need printed? Quantity, size, deadline…" />
+          <textarea
+            name="message"
+            rows={3}
+            defaultValue={defaultMessage}
+            placeholder="What do you need printed? Quantity, size, deadline…"
+          />
         </label>
       )}
       <input className="lead__hp" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" />

@@ -2,6 +2,7 @@ import './globals.css';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import Reveal from '@/components/Reveal';
+import HideOn from '@/components/HideOn';
 import { QuoteSection } from '@/components/Offer';
 import { SITE } from '@/lib/site';
 
@@ -38,7 +39,10 @@ export default function RootLayout({ children }) {
         </a>
         <Nav />
         <main id="main">{children}</main>
-        <QuoteSection />
+        {/* Category pages show their own quote form, pre-filled for that category. */}
+        <HideOn prefix="/categories/">
+          <QuoteSection />
+        </HideOn>
         <Footer />
         <Reveal />
       </body>

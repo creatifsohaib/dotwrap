@@ -5,10 +5,13 @@ import { Star } from './Icons';
 import { CATEGORIES } from '@/lib/site';
 
 function Split({ words }) {
+  // The space goes between the word boxes: inside an inline-block box it would be dropped.
   return words.map((w, i) => (
-    <span className="sw" key={i}>
-      <span className="sw__in" style={{ '--i': i }}>
-        {w}
+    <span key={i}>
+      <span className="sw">
+        <span className="sw__in" style={{ '--i': i }}>
+          {w}
+        </span>
       </span>{' '}
     </span>
   ));
