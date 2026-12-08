@@ -5,9 +5,8 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { getPosts } from '@/lib/posts';
-import { supabase } from '@/lib/supabase';
 import { SITE, categoryLabel } from '@/lib/site';
-import { mergeHome } from '@/lib/home-content';
+import { getHomeContent } from '@/lib/home-data';
 import { renderHome } from '@/lib/home-render';
 
 export const dynamic = 'force-static';
@@ -15,13 +14,6 @@ export const revalidate = 60; // changes reach the homepage within a minute (or 
 
 const HEX = { papaye: '#FC622A', citron: '#CCEA2C', vert: '#A6E091', lavande: '#BCA8D1', rose: '#FAD2CF', noir: '#121414' };
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-
-async function getHomeContent() {
-  if (!supabase) return mergeHome(null);
-  const { data, error } = await supabase.from('site_content').select('data').eq('key', 'home').maybeSingle();
-  if (error) console.error('[home] site_content', error.message); // e.g. supabase/home.sql not run yet: use the defaults
-  return mergeHome(data?.data);
-}
 
 export async function GET() {
   const [template, content, allPosts] = await Promise.all([
