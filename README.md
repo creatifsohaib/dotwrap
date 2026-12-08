@@ -10,7 +10,7 @@ Next.js (React) site: the dotwrap homepage plus a conversion-focused blog, with 
 | `/blog` | Listing: hero with newsletter signup, category chips, featured post, cards, sample-pack CTA band |
 | `/blog/category/[cat]` | Same listing filtered by category (SEO-friendly URLs) |
 | `/blog/[slug]` | Article: reading-progress bar, table of contents, sticky sidebar CTA, mid-article offer, end-of-article offer, slide-in offer at 55%, sticky mobile CTA, share buttons, related posts |
-| `/admin` | Login for blog editors: write, save as draft, publish and edit their own posts (see "Blog editor login" below) |
+| `/admin` | Login for editors. **Blog posts** tab: write, save as draft, publish and edit posts. **Home page** tab (site admins): edit everything on the homepage (see "Editing the homepage" below) |
 | `/api/lead` | Saves every form submission to the `leads` table |
 | `/sitemap.xml`, `/robots.txt`, `/blog/rss.xml` | SEO |
 
@@ -66,7 +66,15 @@ Cabinet Grotesk, Geist and Instrument Sans load from Fontshare / Google Fonts. T
 
 ## Editing the homepage
 
-The homepage lives in `home/index.html` (plain HTML/CSS/JS, so the scroll animations stay exactly as designed). Edit it directly; images are in `public/home/`.
-`indexdotwrap.html` is the original design file and is no longer used by the site.
+Everything on the homepage can be edited in **`/admin` → Home page**: hero text and clocks, client logos, categories, showcase tiles, services (and their example projects), work case studies, selected works, testimonials, team, FAQ, the blog section, the quote form, the top menu, the footer and SEO. Images can be uploaded straight from the form. Any section can be hidden.
 
-Still placeholder in the homepage: the footer phone number (`+00 000 000 000`), LinkedIn/Instagram links, legal pages, client logos and the showreel/project tiles (see the comments in the file).
+Setup (once):
+
+1. **SQL Editor → New query**, paste `supabase/home.sql`, Run (after `schema.sql` and `editors.sql`).
+2. Give yourself site-admin rights: `npm run create-editor -- you@example.com 'a-strong-password' --admin`
+   (an existing account keeps its password). Site admins can also edit every blog post.
+
+Saving updates the homepage right away. Until something is saved, the page shows the defaults in `lib/home-content.js`.
+
+How it works: `home/index.html` (plain HTML/CSS/JS, so the scroll animations stay exactly as designed) has `{{tokens}}` that `lib/home-render.js` fills from the saved content (Supabase table `site_content`, row `home`). Images are in `public/home/` or the Supabase Storage bucket `site`.
+`indexdotwrap.html` is the original design file and is no longer used by the site.

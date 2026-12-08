@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { CATEGORIES, OFFERS, slugify, formatDate } from '@/lib/site';
+import HomeEditor from '@/components/HomeEditor';
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -61,15 +62,48 @@ export default function PostEditor() {
   }
   if (session === undefined) return <Shell />;
   if (!session) return <Login db={db} />;
-  return <Editor db={db} session={session} />;
+  return <Dashboard db={db} session={session} />;
 }
 
 function Shell({ children, wide }) {
   return (
     <section className={`adm wrap ${wide ? 'adm--wide' : ''}`}>
-      <h1 className="adm__h">Write a post</h1>
+      <h1 className="adm__h">dotwrap admin</h1>
       {children}
     </section>
+  );
+}
+
+// Logged in: "Blog posts" for every editor, "Home page" for site admins (supabase/home.sql).
+function Dashboard({ db, session }) {
+  const [tab, setTab] = useState('posts');
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    db.rpc('is_site_admin').then(({ data }) => setIsAdmin(data === true));
+  }, [db]);
+
+  return (
+    <Shell wide>
+      <div className="adm__bar">
+        <span>
+          Logged in as <b>{session.user.email}</b>
+          {isAdmin && ' · site admin'}
+        </span>
+        <button className="adm__link" onClick={() => db.auth.signOut()}>
+          Log out
+        </button>
+      </div>
+      <div className="adm__tabs" role="tablist">
+        <button role="tab" aria-selected={tab === 'posts'} className={tab === 'posts' ? 'is-on' : ''} onClick={() => setTab('posts')}>
+          Blog posts
+        </button>
+        <button role="tab" aria-selected={tab === 'home'} className={tab === 'home' ? 'is-on' : ''} onClick={() => setTab('home')}>
+          Home page
+        </button>
+      </div>
+      {tab === 'posts' ? <Editor db={db} session={session} isAdmin={isAdmin} /> : <HomeEditor db={db} session={session} isAdmin={isAdmin} />}
+    </Shell>
   );
 }
 
@@ -107,7 +141,7 @@ function Login({ db }) {
   );
 }
 
-function Editor({ db, session }) {
+function Editor({ db, session, isAdmin }) {
   const [posts, setPosts] = useState([]);
   const [post, setPost] = useState(EMPTY);
   const [slugTouched, setSlugTouched] = useState(false);
@@ -116,6 +150,7 @@ function Editor({ db, session }) {
   const [allowed, setAllowed] = useState(true);
   const [loadError, setLoadError] = useState('');
   const mine = (p) => p.created_by === session.user.id;
+  const canEdit = (p) => isAdmin || mine(p);
 
   async function load() {
     const [{ data: ok, error: e1 }, { data, error }] = await Promise.all([
@@ -208,16 +243,7 @@ function Editor({ db, session }) {
   }
 
   return (
-    <Shell wide>
-      <div className="adm__bar">
-        <span>
-          Logged in as <b>{session.user.email}</b>
-        </span>
-        <button className="adm__link" onClick={() => db.auth.signOut()}>
-          Log out
-        </button>
-      </div>
-
+    <>
       {loadError && <p className="adm__msg adm__msg--err">{loadError}</p>}
 
       {!allowed && !loadError && (
@@ -367,14 +393,14 @@ function Editor({ db, session }) {
                   <li key={p.id}>
                     <button
                       className={post.id === p.id ? 'is-on' : ''}
-                      onClick={() => mine(p) && edit(p)}
-                      disabled={!mine(p)}
-                      title={mine(p) ? 'Edit' : 'Written by someone else: view only'}
+                      onClick={() => canEdit(p) && edit(p)}
+                      disabled={!canEdit(p)}
+                      title={canEdit(p) ? 'Edit' : 'Written by someone else: view only'}
                     >
                       <b>{p.title}</b>
                       <small>
                         <span className={`adm__st adm__st--${s.kind}`}>{s.label}</span>
-                        {!mine(p) && ' · not yours'}
+                        {!mine(p) && (isAdmin ? ' · by another editor' : ' · not yours')}
                       </small>
                     </button>
                     {s.kind === 'live' && (
@@ -389,6 +415,6 @@ function Editor({ db, session }) {
           )}
         </aside>
       </div>
-    </Shell>
+    </>
   );
 }

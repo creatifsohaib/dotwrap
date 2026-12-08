@@ -1,10 +1,14 @@
 // Creates a login that can only add blog posts (see supabase/editors.sql).
 //   npm run create-editor -- editor@example.com 'a-strong-password'
-// If the email already has an account, it is just given editor rights (password unchanged).
+// Add --admin to also let it edit the homepage and every post (see supabase/home.sql):
+//   npm run create-editor -- you@example.com 'a-strong-password' --admin
+// If the email already has an account, it is just given the rights (password unchanged).
 // Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local
 import { createClient } from '@supabase/supabase-js';
 
-const [email, password] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const admin = args.includes('--admin');
+const [email, password] = args.filter((a) => a !== '--admin');
 if (!email) {
   console.error("Usage: npm run create-editor -- editor@example.com 'a-strong-password'");
   process.exit(1);
@@ -45,9 +49,17 @@ if (user) {
   console.log(`Created ${email}.`);
 }
 
-const { error } = await db.from('editors').upsert({ user_id: user.id });
+const { error } = await db.from('editors').upsert(admin ? { user_id: user.id, is_admin: true } : { user_id: user.id });
 if (error) {
-  console.error('Could not add to editors:', error.message, '\nDid you run supabase/editors.sql?');
+  console.error(
+    'Could not add to editors:',
+    error.message,
+    admin ? '\nDid you run supabase/editors.sql and supabase/home.sql?' : '\nDid you run supabase/editors.sql?'
+  );
   process.exit(1);
 }
-console.log(`Done. ${email} can now log in at /admin and add blog posts.`);
+console.log(
+  admin
+    ? `Done. ${email} can now log in at /admin, edit the homepage and edit every blog post.`
+    : `Done. ${email} can now log in at /admin and add blog posts.`
+);

@@ -1,7 +1,7 @@
 import PostEditor from '@/components/PostEditor';
 
 export const metadata = {
-  title: 'Write a post',
+  title: 'Admin',
   robots: { index: false, follow: false },
 };
 
