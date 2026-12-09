@@ -62,7 +62,7 @@ Cover images: leave `cover_image` empty to get a coloured shape tile (`cover_bg`
 
 ## Fonts
 
-Cabinet Grotesk, Geist and Instrument Sans load from Fontshare / Google Fonts. The wavy display font **Baila** isn't on a public CDN: put your licensed file at `public/fonts/Baila-Regular.woff2`. Until then Chango is used as a stand-in, same as the homepage file.
+Cabinet Grotesk (logo), Satoshi (body) and Bricolage Grotesque (headings) load from Fontshare / Google Fonts. The wavy display font **Baila** isn't on a public CDN: put your licensed file at `public/fonts/Baila-Regular.woff2`. Until then Chango is used as a stand-in, same as the homepage file.
 
 ## Editing the homepage
 

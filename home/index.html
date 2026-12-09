@@ -17,15 +17,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"dotwrap","url":"%SITE_URL%/","logo":"%SITE_URL%/favicon.svg","description":"Professional printing agency: packaging, labels, signage and promo print."}</script>
 
-<!-- Fonts: Cabinet Grotesk (300-900) + Clash Display (600) are free Fontshare fonts -->
+<!-- Fonts: Cabinet Grotesk (logo) + Satoshi (body) from Fontshare, Bricolage Grotesque (headings) from Google Fonts -->
 <link rel="preconnect" href="https://api.fontshare.com">
-<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@300,400,500,700,900&f[]=clash-display@600&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@300,400,500,700,900&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap">
 <!-- Baila (the wavy display font for "CREATIVITY") is not on a public CDN.
      Put your licensed file at  fonts/Baila-Regular.woff2  (see fonts/README.txt).
      Until then Chango (Google Fonts) is used as a stand-in. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Geist:wght@100..900&family=Instrument+Sans:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Chango&display=swap">
 
 <style>
 @font-face{font-family:"Baila";src:url("fonts/Baila-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
@@ -37,8 +38,8 @@
   --t-h3:clamp(1.5rem,1.2rem + 1.1vw,2.25rem);
   --ease:cubic-bezier(.16,1,.3,1);
   --f-cab:"Cabinet Grotesk","Helvetica Neue",Arial,sans-serif;
-  --f-sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
-  --f-head:"Geist","Instrument Sans","Helvetica Neue",Arial,sans-serif;
+  --f-sans:"Satoshi","Helvetica Neue",Arial,sans-serif;
+  --f-head:"Bricolage Grotesque","Satoshi","Helvetica Neue",Arial,sans-serif;
   --f-clash:var(--f-head);
   --f-baila:"Baila","Chango",Georgia,serif;
   --etoile-w:.28em;
@@ -618,7 +619,7 @@ ul{list-style:none}
 @media (max-width:480px){.pied__cols{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.pied__s{animation:none}.pied__logo span{transition:none;transform:none;opacity:1}}
 
-/* ===== typography override: Geist headings (light first word + extra-bold rest), Instrument Sans body ===== */
+/* ===== typography override: Bricolage Grotesque headings (light first word + extra-bold rest), Satoshi body ===== */
 :is(.head__t,.piste__t,.w26__t,.w26__p,.reels__t,.news__t,.faq__t,.cats__t,.team__t,.baila,.news__t em,.reels__t em){font-family:var(--f-head)!important;font-weight:800!important;letter-spacing:-.035em!important;font-style:normal}
 :is(.head__t,.piste__t,.w26__t,.w26__p,.reels__t,.news__t,.faq__t,.cats__t,.team__t) .h-lt{font-weight:300!important;letter-spacing:-.04em}
 :is(.cat__n,.qr__q,.actu__t,.xep__t,.qr-chiffre__client,.piste__fin-t,.w26__n){font-family:var(--f-head);font-weight:600}
