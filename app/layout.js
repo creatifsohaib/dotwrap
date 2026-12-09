@@ -5,6 +5,8 @@ import Reveal from '@/components/Reveal';
 import HideOn from '@/components/HideOn';
 import { QuoteSection } from '@/components/Offer';
 import { SITE } from '@/lib/site';
+import { getHomeContent } from '@/lib/home-data';
+import { buildMenu, dotColor } from '@/lib/menu';
 
 export const metadata = {
   metadataBase: new URL(SITE.url),
@@ -17,7 +19,10 @@ export const metadata = {
 
 export const viewport = { themeColor: '#121414', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  // Same menu as the homepage, from /admin → Home page → Top menu.
+  const { menu, cta } = buildMenu(await getHomeContent());
+  const navMenu = menu.map((m) => ({ ...m, items: m.items.map((it) => ({ ...it, color: dotColor(it.color) })) }));
   return (
     <html lang="en">
       <head>
@@ -37,7 +42,7 @@ export default function RootLayout({ children }) {
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <Nav />
+        <Nav menu={navMenu} cta={cta} />
         <main id="main">{children}</main>
         {/* Category and case-study pages show their own quote form, pre-filled for that page. */}
         <HideOn prefix={['/categories/', '/work/']}>

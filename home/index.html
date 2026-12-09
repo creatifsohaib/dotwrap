@@ -62,7 +62,7 @@ ul{list-style:none}
   transition:width .6s cubic-bezier(.2,.7,.2,1),height .45s var(--ease),margin .45s var(--ease),padding .45s var(--ease),background .35s,box-shadow .35s;
 }
 .nav.is-pill .nav__bar{
-  width:min(648px,calc(100% - 32px));height:60px;margin-top:10px;padding:0 7px 0 24px;
+  width:min(900px,calc(100% - 32px));height:60px;margin-top:10px;padding:0 7px 0 24px;
   background:rgba(30,32,32,.74);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
   box-shadow:0 10px 34px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.09);
 }
@@ -877,6 +877,19 @@ ul{list-style:none}
   .nav.is-pill .nav__bar{padding-left:18px}
 }
 
+/* menu: five items with submenus need the burger below 1060px */
+@media (max-width:1060px){
+  .nav__burger{display:grid}
+  .nav__right{gap:10px}
+  .nav__links{position:absolute;top:calc(100% + 10px);left:16px;right:16px;flex-direction:column;align-items:stretch;gap:0;background:#1b1d1d;border-radius:24px;padding:10px;box-shadow:0 24px 60px rgba(0,0,0,.5);opacity:0;visibility:hidden;transform:translateY(-8px);transition:.25s;pointer-events:auto;max-height:calc(100svh - 110px);overflow-y:auto}
+  .nav.menu-open .nav__links{opacity:1;visibility:visible;transform:none}
+  .nav__item{flex-wrap:wrap}
+  .nav__item>a{flex:1;padding:14px}
+  .nav__sub-btn{width:44px;height:44px}
+  .sub{position:static;transform:none;width:100%;box-shadow:none;border:0;background:rgba(255,255,255,.04);display:none;opacity:1;visibility:visible;margin-bottom:6px}
+  .nav__item.is-open .sub{display:block;transform:none}
+  .nav.is-pill .nav__bar{width:min(560px,calc(100% - 32px))}
+}
 /* ---------- intro animation (plays once on load) ---------- */
 @media (prefers-reduced-motion:no-preference){
   .hh__rideau{visibility:visible;animation:hh-rideau .62s cubic-bezier(.76,0,.24,1) 1.3s both}
@@ -917,28 +930,7 @@ ul{list-style:none}
     <a class="nav__logo" href="/" aria-label="dotwrap, back to home"><svg class="lg lg--nav" viewBox="0 0 2184 426" role="img" aria-label="dotwrap" focusable="false"><g class="lg__w" style="--i:0"><use class="lg__g lg__ic" href="#dw0" style="--i:0"/></g><g class="lg__w" style="--i:1"><use class="lg__g" href="#dw1" style="--i:1"/></g><g class="lg__w" style="--i:2"><use class="lg__g" href="#dw2" style="--i:2"/></g><g class="lg__w" style="--i:3"><use class="lg__g" href="#dw3" style="--i:3"/></g><g class="lg__w" style="--i:4"><use class="lg__g" href="#dw4" style="--i:4"/></g><g class="lg__w" style="--i:5"><use class="lg__g" href="#dw5" style="--i:5"/></g><g class="lg__w" style="--i:6"><use class="lg__g" href="#dw6" style="--i:6"/></g><g class="lg__w" style="--i:7"><use class="lg__g" href="#dw7" style="--i:7"/></g></svg></a>
     <div class="nav__right">
       <nav class="nav__links" aria-label="Main navigation">
-        <div class="nav__item" data-sub>
-          <a href="#expertises">Services</a>
-          <button class="nav__sub-btn" type="button" aria-expanded="false" aria-label="Services submenu"><svg viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5"/></svg></button>
-          <div class="sub">
-            {{nav_services}}
-          </div>
-        </div>
-        <div class="nav__item" data-sub>
-          <a href="#realisations">Work</a>
-          <button class="nav__sub-btn" type="button" aria-expanded="false" aria-label="Work submenu"><svg viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5"/></svg></button>
-          <div class="sub">
-            {{nav_work}}
-          </div>
-        </div>
-        <div class="nav__item" data-sub>
-          <a href="#team">About</a>
-          <button class="nav__sub-btn" type="button" aria-expanded="false" aria-label="About submenu"><svg viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5"/></svg></button>
-          <div class="sub">
-            {{nav_about}}
-          </div>
-        </div>
-        <div class="nav__item"><a href="/blog">Journal</a></div>
+        {{nav_menu}}
       </nav>
       <a class="btn-contact" href="#quote">{{nav_cta}} <span class="ar"><svg viewBox="0 0 16 16" fill="none"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.8"/></svg></span></a>
       <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false"><span></span></button>
@@ -1182,8 +1174,8 @@ html{scroll-padding-top:90px}
     const set = o => { item.classList.toggle('is-open', o); btn.setAttribute('aria-expanded', o); };
     let t;
     btn.addEventListener('click', e => { e.stopPropagation(); closeAll(item); set(!item.classList.contains('is-open')); });
-    item.addEventListener('mouseenter', () => { if (matchMedia('(min-width:901px) and (hover:hover)').matches) { clearTimeout(t); closeAll(item); set(true); } });
-    item.addEventListener('mouseleave', () => { if (matchMedia('(min-width:901px) and (hover:hover)').matches) t = setTimeout(() => set(false), 120); });
+    item.addEventListener('mouseenter', () => { if (matchMedia('(min-width:1061px) and (hover:hover)').matches) { clearTimeout(t); closeAll(item); set(true); } });
+    item.addEventListener('mouseleave', () => { if (matchMedia('(min-width:1061px) and (hover:hover)').matches) t = setTimeout(() => set(false), 120); });
   });
   document.addEventListener('click', () => closeAll());
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeAll(); nav.classList.remove('menu-open'); } });
