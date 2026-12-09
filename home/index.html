@@ -1214,16 +1214,31 @@ html{scroll-padding-top:90px}
   const COLS = { 5: 'var(--lavande)', 4: 'var(--vert)', 3: 'var(--rose)', 2: 'var(--citron)', 1: 'var(--papaye)' };
   $('.mj__trou', fantome).innerHTML = `<span class="mj__pile">${[5, 4, 3, 2, 1, 0].map(k => `<span class="mj__chute" style="--k:${k}">${k
     ? `<span class="mj__plaque" style="background:${COLS[k]}"></span>`
-    : `<span class="hh__carte"><span class="reelwrap"><span class="reel" id="reelFallback">${reelHTML}</span><video class="hh__reel" id="reel" muted loop playsinline preload="metadata" data-src="" data-poster="" aria-label="Showreel"></video></span><span class="hh__voile"></span></span>`}</span>`).join('')}</span>`;
+    : `<span class="hh__carte"><span class="reelwrap"><span class="reel" id="reelFallback">${reelHTML}</span><video class="hh__reel" id="reel" muted playsinline preload="metadata" aria-label="Behind the scenes at our print studio"></video></span><span class="hh__voile"></span></span>`}</span>`).join('')}</span>`;
 
   const carte = $('.hh__carte', hh), reelwrap = $('.reelwrap', hh), voile = $('.hh__voile', hh), reel = $('#reel');
   const plaques = $$('.mj__plaque', hh);
   const chutes = $$('.mj__chute', hh).sort((a, b) => a.style.getPropertyValue('--k') - b.style.getPropertyValue('--k'));   // k = 0..5
 
-  // optional real video: set data-src on #reel
-  if (reel.dataset.src) {
-    reel.src = reel.dataset.src; if (reel.dataset.poster) reel.poster = reel.dataset.poster;
-    reel.addEventListener('loadeddata', () => { reel.classList.add('is-ready'); $('#reelFallback').style.display = 'none'; });
+  // the showreel: clips from /admin → Hero, played one after another on a loop.
+  // Two <video> layers: the next clip loads behind the one playing, so the cut is seamless.
+  const CLIPS = {{hero_reel_json}};
+  if (CLIPS.length) {
+    const vids = [reel];
+    if (CLIPS.length > 1) { const b = reel.cloneNode(); b.removeAttribute('id'); reel.after(b); vids.push(b); }
+    else reel.loop = true;
+    let n = 0, cur = 0;
+    vids.forEach((v, i) => { v.preload = i ? 'auto' : 'metadata'; v.src = CLIPS[i]; });
+    reel.addEventListener('loadeddata', () => { reel.classList.add('is-ready'); $('#reelFallback').style.display = 'none'; }, { once: true });
+    if (vids[1]) vids.forEach((v) => v.addEventListener('ended', () => {
+      const next = vids[1 - cur];
+      next.currentTime = 0;
+      next.play().then(() => {
+        next.classList.add('is-ready'); v.classList.remove('is-ready');
+        cur = 1 - cur; n = (n + 1) % CLIPS.length;
+        v.src = CLIPS[(n + 1) % CLIPS.length];             // load the clip after this one
+      }).catch(() => {});
+    }));
     if (!reduit) (document.readyState === 'complete' ? Promise.resolve() : new Promise(r => addEventListener('load', r, { once: true }))).then(() => reel.play().catch(() => {}));
   }
 
